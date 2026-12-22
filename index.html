@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Prep Platform — MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center">
+          I
+        </div>
+        <div>
+          <h1 class="font-semibold text-base leading-tight">IELTS Prep Studio</h1>
+          <p class="text-xs text-slate-500">Target Band 6.5+ MVP</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-2 text-sm">
+        <button data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-lg font-medium bg-indigo-50 text-indigo-700">Dashboard</button>
+        <button data-tab="reading" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">Reading</button>
+        <button data-tab="vocab" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">Flashcards</button>
+        <button data-tab="writing" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">Writing & Band</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <p class="text-xs uppercase tracking-wider text-slate-500">Study Streak</p>
+          <p class="text-3xl font-bold text-indigo-600 mt-1">7 days</p>
+          <p class="text-xs text-slate-500 mt-1">Keep going for 10-day badge</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <p class="text-xs uppercase tracking-wider text-slate-500">Estimated Band</p>
+          <p id="dash-band" class="text-3xl font-bold text-slate-900 mt-1">6.0</p>
+          <p class="text-xs text-slate-500 mt-1">Calculated from 4 skills</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <p class="text-xs uppercase tracking-wider text-slate-500">Reading Accuracy</p>
+          <p id="dash-reading" class="text-3xl font-bold text-emerald-600 mt-1">—</p>
+          <p class="text-xs text-slate-500 mt-1">Complete Reading tab to update</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <p class="text-xs uppercase tracking-wider text-slate-500">Mastered Words</p>
+          <p id="dash-vocab" class="text-3xl font-bold text-amber-600 mt-1">1 / 4</p>
+          <p class="text-xs text-slate-500 mt-1">Academic Band 7+ deck</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold">Today’s Recommended Session</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Start with a 15-minute split-screen Reading passage, review 4 Academic flashcards, then draft a Task 2 outline.
+          </p>
+        </div>
+        <button onclick="switchTab('reading')" class="px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shrink-0">
+          Start Reading Test
+        </button>
+      </div>
+    </section>
+
+    <!-- READING (SPLIT-SCREEN) -->
+    <section id="tab-reading" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+        <div>
+          <h2 class="font-semibold text-base">Academic Reading — Passage 1: Urban Tree Canopies</h2>
+          <p class="text-xs text-slate-500">Computer-delivered split-screen practice</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="timer-display" class="font-mono text-sm font-semibold px-3 py-1 rounded-md bg-slate-100 text-slate-800">15:00</span>
+          <button id="toggle-timer" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">Pause</button>
+          <button id="submit-reading" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">Check Answers</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Passage -->
+        <article class="bg-white p-6 rounded-xl border border-slate-200 space-y-4 leading-relaxed text-slate-700 max-h-[600px] overflow-y-auto">
+          <h3 class="text-lg font-bold text-slate-900">Why Cities Are Investing in Mature Street Trees</h3>
+          <p>
+            As global temperatures rise, municipal planners increasingly treat mature urban canopies as critical infrastructure rather than mere decoration. Studies from several temperate cities show that streets shaded by broad-leaf trees can be 3°C to 5°C cooler on summer afternoons than unshaded counterparts.
+          </p>
+          <p>
+            Beyond temperature regulation, foliage intercepts stormwater runoff during heavy downpours, reducing pressure on aging drainage networks. However, planting saplings in compacted soil often fails; survival rates improve dramatically when planners invest in deeper root trenches and species diversity.
+          </p>
+          <p>
+            Critics occasionally warn about maintenance costs and fallen leaves blocking gutters, yet cost-benefit analyses generally find that lower cooling demand in nearby buildings outweighs routine pruning expenses over a twenty-year horizon.
+          </p>
+        </article>
+
+        <!-- Questions -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 space-y-5 max-h-[600px] overflow-y-auto">
+          <div class="space-y-2">
+            <p class="font-medium text-sm">1. TRUE / FALSE / NOT GIVEN: Shaded streets can be up to 5°C cooler than unshaded ones in summer.</p>
+            <div class="flex gap-2 text-sm" data-q="q1">
+              <button data-val="TRUE" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">TRUE</button>
+              <button data-val="FALSE" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">FALSE</button>
+              <button data-val="NOT GIVEN" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">NOT GIVEN</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-medium text-sm">2. TRUE / FALSE / NOT GIVEN: Planting saplings in compacted soil guarantees high survival.</p>
+            <div class="flex gap-2 text-sm" data-q="q2">
+              <button data-val="TRUE" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">TRUE</button>
+              <button data-val="FALSE" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">FALSE</button>
+              <button data-val="NOT GIVEN" class="opt-btn px-3 py-1.5 rounded-lg border border-slate-300">NOT GIVEN</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-medium text-sm">3. According to the passage, what usually outweighs pruning expenses over 20 years?</p>
+            <div class="space-y-1.5 text-sm" data-q="q3">
+              <button data-val="A" class="opt-btn w-full text-left px-3 py-2 rounded-lg border border-slate-300">A. Lower building cooling demand</button>
+              <button data-val="B" class="opt-btn w-full text-left px-3 py-2 rounded-lg border border-slate-300">B. Revenue from timber sales</button>
+              <button data-val="C" class="opt-btn w-full text-left px-3 py-2 rounded-lg border border-slate-300">C. Zero gutter maintenance</button>
+            </div>
+          </div>
+
+          <div id="reading-feedback" class="hidden p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="tab-vocab" class="tab-panel hidden max-w-xl mx-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold">Vocabulary Flashcards</h2>
+          <p class="text-xs text-slate-500">Click the card to flip between term and Band 7+ usage</p>
+        </div>
+        <span id="card-counter" class="text-sm font-medium text-slate-600">1 / 4</span>
+      </div>
+
+      <div class="perspective-1000 h-64 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+          <div class="absolute inset-0 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center backface-hidden shadow-sm">
+            <span class="text-xs uppercase tracking-wider text-indigo-600 font-semibold">Academic Word</span>
+            <p id="card-word" class="text-3xl font-bold mt-2">mitigate</p>
+            <p id="card-pos" class="text-sm text-slate-500 mt-1">verb • synonym: alleviate</p>
+          </div>
+          <div class="absolute inset-0 bg-indigo-600 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center backface-hidden rotate-y-180 shadow-sm">
+            <p id="card-def" class="text-lg font-medium">To make something harmful, unpleasant, or bad less severe.</p>
+            <p id="card-ex" class="text-sm text-indigo-100 mt-3 italic">"Urban greenery can help mitigate the heat-island effect."</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button id="prev-card" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50">Previous</button>
+        <button id="mark-mastered" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Mark Mastered</button>
+        <button id="next-card" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50">Next</button>
+      </div>
+    </section>
+
+    <!-- WRITING & BAND CALCULATOR -->
+    <section id="tab-writing" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-base">Writing Task 2 Draft</h2>
+            <p class="text-xs text-slate-500">Aim for 250+ words, clear thesis, and specific examples.</p>
+          </div>
+          <span id="word-count" class="text-sm font-semibold text-indigo-600">0 words</span>
+        </div>
+        <p class="text-sm bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-slate-700">
+          <strong>Prompt:</strong> Some people think governments should spend money on public transport rather than building new roads. To what extent do you agree or disagree?
+        </p>
+        <textarea id="essay-input" rows="11" placeholder="Write your introduction, body paragraphs, and conclusion here..." class="w-full p-4 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm leading-relaxed"></textarea>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl border border-slate-200 space-y-4 h-fit">
+        <h2 class="font-semibold text-base">Overall Band Calculator</h2>
+        <div class="space-y-3 text-sm">
+          <label class="block">Listening <input id="b-listen" type="number" step="0.5" min="0" max="9" value="6.0" class="band-inp mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+          <label class="block">Reading <input id="b-read" type="number" step="0.5" min="0" max="9" value="6.5" class="band-inp mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+          <label class="block">Writing <input id="b-write" type="number" step="0.5" min="0" max="9" value="5.5" class="band-inp mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+          <label class="block">Speaking <input id="b-speak" type="number" step="0.5" min="0" max="9" value="6.0" class="band-inp mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-baseline justify-between">
+          <span class="text-sm text-slate-600">Overall Band</span>
+          <span id="overall-band" class="text-3xl font-bold text-indigo-600">6.0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg font-medium bg-indigo-50 text-indigo-700'
+          : 'tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100';
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Reading timer & answers
+    let secondsLeft = 15 * 60;
+    let timerRunning = true;
+    const answers = { q1: 'TRUE', q2: 'FALSE', q3: 'A' };
+    const selected = {};
+
+    setInterval(() => {
+      if (!timerRunning || secondsLeft <= 0) return;
+      secondsLeft--;
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }, 1000);
+
+    document.getElementById('toggle-timer').addEventListener('click', (e) => {
+      timerRunning = !timerRunning;
+      e.target.textContent = timerRunning ? 'Pause' : 'Resume';
+    });
+
+    document.querySelectorAll('[data-q]').forEach(group => {
+      const qKey = group.dataset.q;
+      group.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600'));
+          btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+          selected[qKey] = btn.dataset.val;
+        });
+      });
+    });
+
+    document.getElementById('submit-reading').addEventListener('click', () => {
+      let score = 0;
+      Object.keys(answers).forEach(k => { if (selected[k] === answers[k]) score++; });
+      const pct = Math.round((score / 3) * 100);
+      const box = document.getElementById('reading-feedback');
+      box.classList.remove('hidden');
+      box.innerHTML = `<strong>Score: ${score} / 3 (${pct}%)</strong><p class="text-slate-600">Key: 1-TRUE, 2-FALSE (compacted soil lowers survival), 3-A (lower cooling demand).</p>`;
+      document.getElementById('dash-reading').textContent = `${pct}%`;
+    });
+
+    // Flashcards
+    const cards = [
+      { word: 'mitigate', pos: 'verb • synonym: alleviate', def: 'To make something harmful, unpleasant, or bad less severe.', ex: '"Urban greenery can help mitigate the heat-island effect."' },
+      { word: 'exacerbate', pos: 'verb • synonym: worsen', def: 'To make a problem, bad situation, or negative feeling worse.', ex: '"Unregulated traffic can exacerbate air pollution."' },
+      { word: 'ubiquitous', pos: 'adjective • synonym: omnipresent', def: 'Present, appearing, or found everywhere.', ex: '"Smartphones have become ubiquitous in modern classrooms."' },
+      { word: 'feasible', pos: 'adjective • synonym: viable', def: 'Possible to do easily or conveniently.', ex: '"Solar microgrids are increasingly feasible for remote towns."' }
+    ];
+    let cardIdx = 0;
+    let flipped = false;
+    const mastered = new Set([0]);
+
+    function renderCard() {
+      const c = cards[cardIdx];
+      document.getElementById('card-word').textContent = c.word;
+      document.getElementById('card-pos').textContent = c.pos;
+      document.getElementById('card-def').textContent = c.def;
+      document.getElementById('card-ex').textContent = c.ex;
+      document.getElementById('card-counter').textContent = `${cardIdx + 1} / ${cards.length}`;
+      document.getElementById('dash-vocab').textContent = `${mastered.size} / ${cards.length}`;
+      flipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+
+    function flipCard() {
+      flipped = !flipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', flipped);
+    }
+
+    document.getElementById('prev-card').addEventListener('click', () => {
+      cardIdx = (cardIdx - 1 + cards.length) % cards.length;
+      renderCard();
+    });
+    document.getElementById('next-card').addEventListener('click', () => {
+      cardIdx = (cardIdx + 1) % cards.length;
+      renderCard();
+    });
+    document.getElementById('mark-mastered').addEventListener('click', () => {
+      mastered.add(cardIdx);
+      renderCard();
+    });
+
+    // Word counter
+    document.getElementById('essay-input').addEventListener('input', (e) => {
+      const words = e.target.value.trim().split(/\s+/).filter(Boolean);
+      document.getElementById('word-count').textContent = `${words.length} words`;
+    });
+
+    // Band calculator (rounds to nearest 0.5 per IELTS rules)
+    function calcBand() {
+      const vals = [...document.querySelectorAll('.band-inp')].map(i => parseFloat(i.value) || 0);
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const rounded = (Math.round(avg * 2) / 2).toFixed(1);
+      document.getElementById('overall-band').textContent = rounded;
+      document.getElementById('dash-band').textContent = rounded;
+    }
+    document.querySelectorAll('.band-inp').forEach(inp => inp.addEventListener('input', calcBand));
+    calcBand();
+  </script>
+</body>
+</html>
